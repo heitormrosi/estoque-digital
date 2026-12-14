@@ -92,6 +92,51 @@
       }
     }
 
+    async function atualizarQuantidade(id, novaQuantidade, contadorElemento) {
+      try {
+        const resposta = await fetch('/quantidade', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            id: id,
+            quantidade: novaQuantidade
+          })
+        });
+
+        if (resposta.ok) {
+          contadorElemento.textContent = novaQuantidade;
+        }
+      } catch (erro) {
+        console.error('Erro ao atualizar quantidade:', erro);
+      }
+    }
+
+    listaEstoque.addEventListener('click', (evento) => {
+      const btnAumentar = evento.target.closest('.btn-aumentar');
+      const btnDiminuir = evento.target.closest('.btn-diminuir');
+
+      if (!btnAumentar && !btnDiminuir) return;
+
+      const li = evento.target.closest('li');
+      const id = Number(li.dataset.id) || li.dataset.id;
+      const contadorElemento = li.querySelector('.contador-valor');
+      const quantidadeAtual = parseInt(contadorElemento.textContent, 10) || 0;
+
+      let novaQuantidade = quantidadeAtual;
+
+      if (btnAumentar) {
+        novaQuantidade = quantidadeAtual + 1;
+      } else if (btnDiminuir && quantidadeAtual > 1) {
+        novaQuantidade = quantidadeAtual - 1;
+      } else {
+        return;
+      }
+
+      atualizarQuantidade(id, novaQuantidade, contadorElemento);
+    });
+
     document.addEventListener('DOMContentLoaded', carregarEstoque);
   </script>
 

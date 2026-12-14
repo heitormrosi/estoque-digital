@@ -63,8 +63,22 @@ function excluirEstoque(id) {
     }
 }
 
+function alterarQuantidade(id, quantidade) {
+    try {
+        const stmt = db.prepare(`
+            UPDATE estoque SET quantidade = ? 
+                WHERE id = ?;
+        `);
+
+        stmt.run(quantidade, id);
+    } catch(e) {
+        console.error(e);
+    }
+}
+
 export {
     adicionarEstoque,
     pegarEstoque,
-    excluirEstoque
+    excluirEstoque,
+    alterarQuantidade
 };

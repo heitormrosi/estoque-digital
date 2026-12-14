@@ -4,11 +4,13 @@ import { resolve } from "node:path";
 import { 
     adicionarEstoque,
     pegarEstoque,
-    excluirEstoque
+    excluirEstoque,
+    alterarQuantidade
 } from "./db.js";
 
 const app = express();
 
+app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 const PORT = process.env.PORT || 8080;
@@ -30,6 +32,19 @@ app.get("/recuperar", (req, res) => {
 app.post("/excluir", (req, res) => {
     excluirEstoque(req.body.id);
     res.redirect("/");
+});
+
+app.put("/quantidade", (req, res) => {
+    const quantidade = req.body.quantidade;
+    const id = req.body.id;
+
+    if(quantidade < 0) {
+        return res.send("Operação inválida");
+    }
+
+    alterarQuantidade(id, quantidade);
+
+    res.send("OK");
 });
 
 function run() {
